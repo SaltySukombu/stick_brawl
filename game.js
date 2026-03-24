@@ -65,6 +65,8 @@ function create(){
         callback: () => shootFireball(this),
         loop: true,
     });
+
+    this.physics.add.overlap(player,fireballs,hitplayer, null,this)
 }
 
 function update(){
@@ -89,6 +91,16 @@ function update(){
     else if (enemy.body.blocked.down){
         enemy.setVelocityY(-250);
     }
+    
+    fireballs.children.iterate(function(fireball){
+        if (fireball && fireball.active){
+            if (fireball.x < 0 || fireball.x > 2530 || fireball.y <0 || fireball.y >1000){
+                fireball.setActive(false);
+                fireball.setVisible(false);
+                fireball.body.enable = false;
+            }
+        }
+    })
 }
 
 function shootFireball(scene){
@@ -97,12 +109,19 @@ function shootFireball(scene){
         fireball.setActive(true);
         fireball.setVisible(true);
         fireball.body.enable = true;
+        fireball.setScale(0.5)
         let directionX = player.x - enemy.x;
-        let directionY = player.Y - enemy.Y;
+        let directionY = player.y - enemy.y;
         let length = Math.sqrt(directionX * directionX + directionY * directionY);
         fireball.setVelocity(
             (directionX / length) * 300,
             (directionY / length) * 300,
         );
     }
+}
+function hitplayer(player,fireball){
+    fireball.setActive(false);
+    fireball.setVisible(false);
+    fireball.body.enable = false;
+    console.log("player atingido")
 }
