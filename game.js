@@ -56,10 +56,15 @@ function create(){
     cursors = this.input.keyboard.createCursorKeys();
 
     fireballs = this.physics.add.group({
-        defaultKey:"fireball",
-        maxSize: 3,
-        runChildUpdate: true,
+        defaultKey:"fireballs",
+        maxSize: 10,
     })
+
+    this.time.addEvent({
+        delay: 1500,
+        callback: () => shootFireball(this),
+        loop: true,
+    });
 }
 
 function update(){
@@ -83,5 +88,21 @@ function update(){
 
     else if (enemy.body.blocked.down){
         enemy.setVelocityY(-250);
+    }
+}
+
+function shootFireball(scene){
+    let fireball = fireballs.get(enemy.x,enemy.y);
+    if (fireball){
+        fireball.setActive(true);
+        fireball.setVisible(true);
+        fireball.body.enable = true;
+        let directionX = player.x - enemy.x;
+        let directionY = player.Y - enemy.Y;
+        let length = Math.sqrt(directionX * directionX + directionY * directionY);
+        fireball.setVelocity(
+            (directionX / length) * 300,
+            (directionY / length) * 300,
+        );
     }
 }
