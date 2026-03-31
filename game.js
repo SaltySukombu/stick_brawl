@@ -28,6 +28,9 @@ let cursors;
 let enemy;
 let playerCollision = true;
 let fireballs;
+let score = 0;
+let scoreText;
+let gameOver = false;
 
 function preload(){
     // carrega uma imagem
@@ -66,22 +69,38 @@ function create(){
         loop: true,
     });
 
-    this.physics.add.overlap(player,fireballs,hitplayer, null,this)
+    this.physics.add.overlap(player,fireballs,hitplayer, null,this);
+
+    scoreText = this.add.text(20,20,'score: 0', {
+        fontSize: '32px',
+        fill: '#000',
+    });
+
+    this.time.addEvent({
+        delay: 100,
+        callback: () => {   //! = not
+            if (!gameOver){
+                score++;
+                scoreText.setText('score: ' + score);
+            }
+        },
+        loop : true
+    });
 }
 
 function update(){
     //movimentação do personagem
     if (cursors.left.isDown){
-        player.x -= 3;
+        player.setVelocityX(-200);
     }
     else if (cursors.right.isDown){
-        player.x += 3;
+        player.setVelocityX(200);
     }
     if (cursors.up.isDown){
-        player.y -= 3;
+        player.setVelocityY(-200);
     }
     else if (cursors.down.isDown){
-        player.y += 3;
+        player.setVelocityY(200);
     }
     //controla o movimento do inimigo
     if (enemy.body.blocked.up){
@@ -89,6 +108,7 @@ function update(){
     }
 
     else if (enemy.body.blocked.down){
+    
         enemy.setVelocityY(-250);
     }
     
@@ -101,6 +121,18 @@ function update(){
             }
         }
     })
+    
+    if (gameOver){
+        player.setVelocity(0,0);
+        enemy.setVelocity(0,0);
+        fireballs.children.iterate(function(fireball){
+
+            if(fireball){
+                fireball.setVelocity(0,0)
+            }
+        });
+        return;
+    }
 }
 
 function shootFireball(scene){
@@ -113,15 +145,22 @@ function shootFireball(scene){
         let directionX = player.x - enemy.x;
         let directionY = player.y - enemy.y;
         let length = Math.sqrt(directionX * directionX + directionY * directionY);
+        if (length === 0) return;
         fireball.setVelocity(
             (directionX / length) * 300,
             (directionY / length) * 300,
         );
+        let angle = Math.atan2(directionY,directionX);
+        fireball.setRotation(angle + Phaser.Math.DegToRad(-180));
     }
 }
 function hitplayer(player,fireball){
+    gameOver = true
     fireball.setActive(false);
     fireball.setVisible(false);
     fireball.body.enable = false;
-    console.log("player atingido")
+    console.log("Game over");
+    player.setTint(0xff0000);
+    player.setVelocity(0,0);
+
 }
